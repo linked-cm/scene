@@ -1,0 +1,86 @@
+{
+  "name": "@linked.cm/scene",
+  "version": "0.0.0",
+  "description": "Declared 3D scene effects as Linked data: closed SHACL shapes under https://linked.cm/shape/scene/, the proven effect frame, five effects, six ready looks, shared sample scene, and pure browser-safe declaration, peer-range, and look-matching helpers.",
+  "author": {
+    "name": "Semantu"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linked-cm/scene.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "linked": {
+    "kind": "assets",
+    "declarations": [
+      "ontologies/scene-effects.ttl"
+    ]
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./lib/esm/index.js",
+  "module": "./lib/esm/index.js",
+  "types": "./lib/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/esm/index.d.ts",
+      "development": "./src/index.ts",
+      "import": "./lib/esm/index.js"
+    },
+    "./vocabulary": {
+      "types": "./lib/esm/vocabulary.d.ts",
+      "development": "./src/vocabulary.ts",
+      "import": "./lib/esm/vocabulary.js"
+    },
+    "./declaration-check": {
+      "types": "./lib/esm/declarationCheck.d.ts",
+      "development": "./src/declarationCheck.ts",
+      "import": "./lib/esm/declarationCheck.js"
+    },
+    "./effects": {
+      "types": "./lib/esm/effectsDeclaration.d.ts",
+      "development": "./src/effectsDeclaration.ts",
+      "import": "./lib/esm/effectsDeclaration.js"
+    },
+    "./ontologies/*": "./ontologies/*"
+  },
+  "files": [
+    "lib",
+    "src",
+    "ontologies",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/generate-turtle.mjs --check && tsc -p tsconfig.build.json",
+    "generate": "node scripts/generate-turtle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "check:pack": "node scripts/check-pack.mjs",
+    "check:boundaries": "node scripts/check-boundaries.mjs"
+  },
+  "keywords": [
+    "linked",
+    "linked data",
+    "semantic web",
+    "scene",
+    "3d",
+    "effects",
+    "shacl"
+  ],
+  "dependencies": {
+    "@linked.cm/scene-ont": "file:../scene-ont",
+    "n3": "^1.26.0 || ^2.0.0"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^1.0.0",
+    "@changesets/cli": "^3.0.0",
+    "@types/node": "^22.13.14",
+    "typescript": "^5.9.2",
+    "vitest": "^2.1.9 || ^4.0.0"
+  }
+}

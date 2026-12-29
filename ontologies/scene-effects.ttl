@@ -1,0 +1,305 @@
+@prefix sshape: <https://linked.cm/shape/scene/> .
+@prefix scene: <https://linked.cm/ont/scene/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix qudtUnit: <http://qudt.org/vocab/unit/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix scnEffect: <https://linked.cm/ont/scene/effect/> .
+@prefix scnFrame: <https://linked.cm/ont/scene/effect-frame/> .
+@prefix scnLook: <https://linked.cm/ont/scene/look/> .
+@prefix scnSample: <https://linked.cm/ont/scene/effect-sample/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Any scene effect from its declaration.
+#
+# Standard terms reused: rdfs:label, rdfs:comment, sh:order, rdf:value, qudt:hasUnit,
+# sh:minInclusive, sh:maxInclusive, sh:minExclusive, sh:lessThanOrEqual, sh:defaultValue.
+#
+# Closed shapes under https://linked.cm/shape/scene/ refuse unknown predicates,
+# missing plain labels/descriptions, and invalid ranges.
+# How heavy an effect actually is gets measured on the sample scene; only the limit is declared here.
+
+# ── Closed SHACL shapes ──────────────────────────────────────────────────────
+
+sshape:SceneEffectPeerShape a sh:NodeShape ;
+  sh:targetClass scene:SceneEffectPeer ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path scene:peerPackage ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A peer rule names one package." ] ;
+  sh:property [ sh:path scene:peerRange ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A peer rule names one semver range." ] .
+
+sshape:SceneEffectPropValueShape a sh:NodeShape ;
+  sh:targetClass scene:SceneEffectPropValue ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path scene:theirProp ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A fixed prop names the JSX prop." ] ;
+  sh:property [ sh:path rdf:value ; sh:nodeKind sh:Literal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A fixed prop gives one literal value." ] ;
+  sh:property [ sh:path scene:valueIsExpression ; sh:datatype xsd:boolean ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:valueImport ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:valueImportFrom ; sh:datatype xsd:string ; sh:maxCount 1 ] .
+
+sshape:SceneEffectFrameShape a sh:NodeShape ;
+  sh:targetClass scene:SceneEffectFrame ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path rdfs:label ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "An effect frame has a label." ] ;
+  sh:property [ sh:path rdfs:comment ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "An effect frame has a plain description." ] ;
+  sh:property [ sh:path scene:componentName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect frame names its wrapper component." ] ;
+  sh:property [ sh:path scene:fromPackage ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect frame names the package it imports from." ] ;
+  sh:property [ sh:path scene:requiresPeer ; sh:class scene:SceneEffectPeer ] ;
+  sh:property [ sh:path scene:fixedProp ; sh:class scene:SceneEffectPropValue ] ;
+  sh:property [ sh:path scene:trailingComponent ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:trailingFromPackage ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:trailingProp ; sh:class scene:SceneEffectPropValue ] ;
+  sh:property [ sh:path scene:packageReason ; sh:datatype rdf:langString ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:packagePermission ; sh:datatype xsd:string ; sh:maxCount 1 ] .
+
+sshape:SceneEffectSettingShape a sh:NodeShape ;
+  sh:targetClass scene:SceneEffectSetting ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path scene:settingKey ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting needs a key." ] ;
+  sh:property [ sh:path rdfs:label ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "An effect setting needs a plain label." ] ;
+  sh:property [ sh:path rdfs:comment ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "An effect setting needs a plain description." ] ;
+  sh:property [ sh:path sh:order ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting needs an order number." ] ;
+  sh:property [ sh:path scene:depth ; sh:in ( "simple" "advanced" ) ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting is simple or advanced." ] ;
+  sh:property [ sh:path scene:theirProp ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting names the JSX prop it writes." ] ;
+  sh:property [ sh:path scene:targetComponent ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+  sh:property [ sh:path qudt:hasUnit ; sh:nodeKind sh:IRI ; sh:maxCount 1 ] ;
+  sh:property [ sh:path sh:minInclusive ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting needs a smallest value." ] ;
+  sh:property [ sh:path sh:maxInclusive ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting needs a largest value." ] ;
+  sh:property [ sh:path sh:defaultValue ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting needs a start value." ] ;
+  sh:property [ sh:path scene:stepSize ; sh:datatype xsd:decimal ; sh:minExclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect setting needs a positive step." ] ;
+  sh:property [ sh:path scene:isStrength ; sh:datatype xsd:boolean ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:offValue ; sh:datatype xsd:decimal ; sh:maxCount 1 ] ;
+  sh:property [ sh:path sh:minInclusive ; sh:lessThanOrEqual sh:maxInclusive ] .
+
+sshape:SceneSubEffectShape a sh:NodeShape ;
+  sh:targetClass scene:SceneSubEffect ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path sh:order ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:componentName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:fromPackage ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:fixedProp ; sh:class scene:SceneEffectPropValue ] .
+
+sshape:SceneEffectShape a sh:NodeShape ;
+  sh:targetClass scene:SceneEffect ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path sh:order ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect needs an order number." ] ;
+  sh:property [ sh:path rdfs:label ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "An effect needs a plain name (rdfs:label)." ] ;
+  sh:property [ sh:path rdfs:comment ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "An effect needs one plain line saying what it does (rdfs:comment)." ] ;
+  sh:property [ sh:path scene:effectStage ; sh:in ( "depth" "light" "colour" "edges" ) ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect declares its stage: depth, light, colour, or edges." ] ;
+  sh:property [ sh:path scene:usesFrame ; sh:nodeKind sh:IRI ; sh:class scene:SceneEffectFrame ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect names the frame it runs inside." ] ;
+  sh:property [ sh:path scene:componentName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect names its component." ] ;
+  sh:property [ sh:path scene:fromPackage ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect names the package or project module it imports from." ] ;
+  sh:property [ sh:path scene:importKind ; sh:in ( "named" "default" ) ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:heavyBudgetMs ; sh:datatype xsd:decimal ; sh:minExclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect declares its frame-time warning limit in ms." ] ;
+  sh:property [ sh:path scene:strengthKey ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect names which setting key controls its strength." ] ;
+  sh:property [ sh:path scene:offValue ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "An effect declares the strength value that means off." ] ;
+  sh:property [ sh:path scene:isAnimated ; sh:datatype xsd:boolean ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:requiresPeer ; sh:class scene:SceneEffectPeer ] ;
+  sh:property [ sh:path scene:fixedProp ; sh:class scene:SceneEffectPropValue ] ;
+  sh:property [ sh:path scene:subEffect ; sh:class scene:SceneSubEffect ] ;
+  sh:property [ sh:path scene:hasEffectSetting ; sh:class scene:SceneEffectSetting ; sh:minCount 1 ; sh:message "An effect declares at least one setting." ] ;
+  sh:property [ sh:path scene:maker ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:licence ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:packageVersion ; sh:datatype xsd:string ; sh:maxCount 1 ] .
+
+sshape:SceneLookEntryShape a sh:NodeShape ;
+  sh:targetClass scene:SceneLookEntry ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path scene:lookEffect ; sh:nodeKind sh:IRI ; sh:class scene:SceneEffect ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A look entry names one effect." ] ;
+  sh:property [ sh:path scene:settingKey ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A look entry names one setting key." ] ;
+  sh:property [ sh:path rdf:value ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A look entry gives one numeric value." ] .
+
+sshape:SceneLookShape a sh:NodeShape ;
+  sh:targetClass scene:SceneLook ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path sh:order ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A look needs an order number." ] ;
+  sh:property [ sh:path rdfs:label ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "A look needs a plain name." ] ;
+  sh:property [ sh:path rdfs:comment ; sh:datatype rdf:langString ; sh:minCount 1 ; sh:message "A look needs one plain description line." ] ;
+  sh:property [ sh:path scene:hasLookEntry ; sh:class scene:SceneLookEntry ; sh:minCount 1 ; sh:message "A look sets at least one effect value." ] .
+
+sshape:SceneEffectSampleShape a sh:NodeShape ;
+  sh:targetClass scene:SceneEffectSample ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+  sh:property [ sh:path rdfs:label ; sh:datatype rdf:langString ; sh:minCount 1 ] ;
+  sh:property [ sh:path scene:sampleWidth ; sh:datatype xsd:integer ; sh:minInclusive 64 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:sampleHeight ; sh:datatype xsd:integer ; sh:minInclusive 48 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:sampleBackground ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:sampleCameraPosition ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path scene:sampleCameraFov ; sh:datatype xsd:decimal ; sh:minInclusive 10 ; sh:maxInclusive 120 ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# ── Shared sample scene (declared once, used by every effect) ────────────────
+
+scnSample:studio a scene:SceneEffectSample ;
+  rdfs:label "Studio sample"@en ;
+  scene:sampleWidth 240 ;
+  scene:sampleHeight 140 ;
+  scene:sampleBackground "#e8dfcf" ;
+  scene:sampleCameraPosition "2.2,1.5,4.5" ;
+  scene:sampleCameraFov 40.0 .
+
+# ── Effect frame (mounted on first effect on, unmounted on last effect off) ─
+
+scnFrame:r3f-post a scene:SceneEffectFrame ;
+  rdfs:label "Scene effects frame"@en ;
+  rdfs:comment "Runs camera effects on the finished scene picture."@en ;
+  scene:componentName "EffectComposer" ;
+  scene:fromPackage "@react-three/postprocessing" ;
+  scene:packageReason "Effects need one extra package. Fog works without it."@en ;
+  scene:packagePermission "project.manage" ;
+  scene:requiresPeer
+    [ a scene:SceneEffectPeer ; scene:peerPackage "react" ; scene:peerRange "^19.0.0" ] ,
+    [ a scene:SceneEffectPeer ; scene:peerPackage "@react-three/fiber" ; scene:peerRange ">=9.7.0" ] ,
+    [ a scene:SceneEffectPeer ; scene:peerPackage "three" ; scene:peerRange ">=0.156.0 <0.188.0" ] ,
+    [ a scene:SceneEffectPeer ; scene:peerPackage "postprocessing" ; scene:peerRange "^6.36.0" ] ;
+  scene:fixedProp
+    [ a scene:SceneEffectPropValue ; scene:theirProp "multisampling" ; rdf:value 0 ] ;
+  scene:trailingComponent "ToneMapping" ;
+  scene:trailingFromPackage "@react-three/postprocessing" ;
+  scene:trailingProp
+    [ a scene:SceneEffectPropValue ; scene:theirProp "mode" ; rdf:value "ToneMappingMode.ACES_FILMIC" ; scene:valueIsExpression true ; scene:valueImport "ToneMappingMode" ; scene:valueImportFrom "postprocessing" ] .
+
+# ── Five declared effects (stage order: depth -> light -> colour -> edges) ───
+
+scnEffect:blur-behind a scene:SceneEffect ; sh:order 20 ;
+  rdfs:label "Blur behind"@en ;
+  rdfs:comment "One thing sharp, the rest soft."@en ;
+  scene:effectStage "depth" ;
+  scene:usesFrame scnFrame:r3f-post ;
+  scene:componentName "DepthOfField" ;
+  scene:fromPackage "@react-three/postprocessing" ;
+  scene:heavyBudgetMs 12.0 ;
+  scene:strengthKey "strength" ;
+  scene:offValue 0.0 ;
+  scene:licence "MIT" ;
+  scene:hasEffectSetting
+    [ a scene:SceneEffectSetting ; sh:order 10 ; scene:settingKey "strength" ; rdfs:label "Strength"@en ; rdfs:comment "How soft the out-of-focus parts look."@en ; scene:depth "simple" ; scene:theirProp "bokehScale" ; sh:minInclusive 0.0 ; sh:maxInclusive 8.0 ; sh:defaultValue 2.0 ; scene:stepSize 0.25 ; scene:isStrength true ; scene:offValue 0.0 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 20 ; scene:settingKey "sharp-at" ; rdfs:label "Sharp at"@en ; rdfs:comment "Where focus sits from near to far."@en ; scene:depth "advanced" ; scene:theirProp "focusDistance" ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:defaultValue 0.02 ; scene:stepSize 0.005 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 30 ; scene:settingKey "sharp-for" ; rdfs:label "Sharp for"@en ; rdfs:comment "How wide the sharp band stays."@en ; scene:depth "advanced" ; scene:theirProp "focalLength" ; sh:minInclusive 0.005 ; sh:maxInclusive 0.2 ; sh:defaultValue 0.04 ; scene:stepSize 0.005 ] .
+
+scnEffect:halo a scene:SceneEffect ; sh:order 10 ;
+  rdfs:label "Halo"@en ;
+  rdfs:comment "Light spills around bright parts."@en ;
+  scene:effectStage "light" ;
+  scene:usesFrame scnFrame:r3f-post ;
+  scene:componentName "Bloom" ;
+  scene:fromPackage "@react-three/postprocessing" ;
+  scene:heavyBudgetMs 12.0 ;
+  scene:strengthKey "strength" ;
+  scene:offValue 0.0 ;
+  scene:licence "MIT" ;
+  scene:fixedProp
+    [ a scene:SceneEffectPropValue ; scene:theirProp "mipmapBlur" ; rdf:value true ] ;
+  scene:hasEffectSetting
+    [ a scene:SceneEffectSetting ; sh:order 10 ; scene:settingKey "strength" ; rdfs:label "Strength"@en ; rdfs:comment "How bright the soft glow spreads."@en ; scene:depth "simple" ; scene:theirProp "intensity" ; sh:minInclusive 0.0 ; sh:maxInclusive 2.0 ; sh:defaultValue 0.6 ; scene:stepSize 0.05 ; scene:isStrength true ; scene:offValue 0.0 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 20 ; scene:settingKey "only-brighter-than" ; rdfs:label "Only brighter than"@en ; rdfs:comment "Higher values glow only on the brightest spots."@en ; scene:depth "advanced" ; scene:theirProp "luminanceThreshold" ; sh:minInclusive 0.0 ; sh:maxInclusive 2.0 ; sh:defaultValue 0.85 ; scene:stepSize 0.05 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 30 ; scene:settingKey "fade-width" ; rdfs:label "Fade width"@en ; rdfs:comment "How gently the glow fades in above the limit."@en ; scene:depth "advanced" ; scene:theirProp "luminanceSmoothing" ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:defaultValue 0.3 ; scene:stepSize 0.05 ] .
+
+scnEffect:shade-in-corners a scene:SceneEffect ; sh:order 40 ;
+  rdfs:label "Shade in corners"@en ;
+  rdfs:comment "Things stand firmly on the ground."@en ;
+  scene:effectStage "light" ;
+  scene:usesFrame scnFrame:r3f-post ;
+  scene:componentName "N8AO" ;
+  scene:fromPackage "@react-three/postprocessing" ;
+  scene:heavyBudgetMs 12.0 ;
+  scene:strengthKey "strength" ;
+  scene:offValue 0.0 ;
+  scene:licence "CC0-1.0" ;
+  scene:hasEffectSetting
+    [ a scene:SceneEffectSetting ; sh:order 10 ; scene:settingKey "strength" ; rdfs:label "Strength"@en ; rdfs:comment "How dark the contact shade reads."@en ; scene:depth "simple" ; scene:theirProp "intensity" ; sh:minInclusive 0.0 ; sh:maxInclusive 5.0 ; sh:defaultValue 2.0 ; scene:stepSize 0.1 ; scene:isStrength true ; scene:offValue 0.0 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 20 ; scene:settingKey "reach" ; rdfs:label "Reach"@en ; rdfs:comment "How far out corners gather soft shade."@en ; scene:depth "advanced" ; scene:theirProp "aoRadius" ; qudt:hasUnit qudtUnit:M ; sh:minInclusive 0.1 ; sh:maxInclusive 3.0 ; sh:defaultValue 0.8 ; scene:stepSize 0.1 ] .
+
+scnEffect:warmth a scene:SceneEffect ; sh:order 50 ;
+  rdfs:label "Warmth"@en ;
+  rdfs:comment "From cool blue to warm orange."@en ;
+  scene:effectStage "colour" ;
+  scene:usesFrame scnFrame:r3f-post ;
+  scene:componentName "Sepia" ;
+  scene:fromPackage "@react-three/postprocessing" ;
+  scene:heavyBudgetMs 12.0 ;
+  scene:strengthKey "strength" ;
+  scene:offValue 0.0 ;
+  scene:licence "MIT" ;
+  scene:subEffect
+    [ a scene:SceneSubEffect ; sh:order 10 ; scene:componentName "Sepia" ; scene:fromPackage "@react-three/postprocessing" ] ,
+    [ a scene:SceneSubEffect ; sh:order 20 ; scene:componentName "HueSaturation" ; scene:fromPackage "@react-three/postprocessing" ] ;
+  scene:hasEffectSetting
+    [ a scene:SceneEffectSetting ; sh:order 10 ; scene:settingKey "strength" ; rdfs:label "Warm tone"@en ; rdfs:comment "How strongly the picture shifts warm brown."@en ; scene:depth "simple" ; scene:targetComponent "Sepia" ; scene:theirProp "intensity" ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:defaultValue 0.25 ; scene:stepSize 0.05 ; scene:isStrength true ; scene:offValue 0.0 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 20 ; scene:settingKey "hue" ; rdfs:label "Tint"@en ; rdfs:comment "Shifts colours cooler or warmer."@en ; scene:depth "advanced" ; scene:targetComponent "HueSaturation" ; scene:theirProp "hue" ; sh:minInclusive -0.5 ; sh:maxInclusive 0.5 ; sh:defaultValue -0.04 ; scene:stepSize 0.01 ; scene:offValue 0.0 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 30 ; scene:settingKey "richness" ; rdfs:label "Colour richness"@en ; rdfs:comment "Muted at low values, vivid at high values."@en ; scene:depth "advanced" ; scene:targetComponent "HueSaturation" ; scene:theirProp "saturation" ; sh:minInclusive -1.0 ; sh:maxInclusive 1.0 ; sh:defaultValue 0.12 ; scene:stepSize 0.02 ; scene:offValue 0.0 ] .
+
+scnEffect:dark-edges a scene:SceneEffect ; sh:order 30 ;
+  rdfs:label "Dark edges"@en ;
+  rdfs:comment "Draws the eye to the middle."@en ;
+  scene:effectStage "edges" ;
+  scene:usesFrame scnFrame:r3f-post ;
+  scene:componentName "Vignette" ;
+  scene:fromPackage "@react-three/postprocessing" ;
+  scene:heavyBudgetMs 12.0 ;
+  scene:strengthKey "strength" ;
+  scene:offValue 0.0 ;
+  scene:licence "MIT" ;
+  scene:fixedProp
+    [ a scene:SceneEffectPropValue ; scene:theirProp "eskil" ; rdf:value false ] ;
+  scene:hasEffectSetting
+    [ a scene:SceneEffectSetting ; sh:order 10 ; scene:settingKey "strength" ; rdfs:label "Strength"@en ; rdfs:comment "How dark the corners become."@en ; scene:depth "simple" ; scene:theirProp "darkness" ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:defaultValue 0.5 ; scene:stepSize 0.05 ; scene:isStrength true ; scene:offValue 0.0 ] ,
+    [ a scene:SceneEffectSetting ; sh:order 20 ; scene:settingKey "offset" ; rdfs:label "Edge distance"@en ; rdfs:comment "How close to the middle the darkening starts."@en ; scene:depth "advanced" ; scene:theirProp "offset" ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:defaultValue 0.25 ; scene:stepSize 0.05 ] .
+
+# ── Six ready looks (never saved as a name; matched from active values) ──────
+
+scnLook:dreamy a scene:SceneLook ; sh:order 10 ;
+  rdfs:label "Dreamy"@en ;
+  rdfs:comment "Soft light, blurred behind."@en ;
+  scene:hasLookEntry
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:halo ; scene:settingKey "strength" ; rdf:value 0.6 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:blur-behind ; scene:settingKey "strength" ; rdf:value 2.2 ] .
+
+scnLook:cinema a scene:SceneLook ; sh:order 20 ;
+  rdfs:label "Cinema"@en ;
+  rdfs:comment "Dark edges, blurred behind."@en ;
+  scene:hasLookEntry
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:blur-behind ; scene:settingKey "strength" ; rdf:value 2.6 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:dark-edges ; scene:settingKey "strength" ; rdf:value 0.65 ] .
+
+scnLook:warm a scene:SceneLook ; sh:order 30 ;
+  rdfs:label "Warm"@en ;
+  rdfs:comment "Evening colours and a halo."@en ;
+  scene:hasLookEntry
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "strength" ; rdf:value 0.22 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "hue" ; rdf:value -0.05 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "richness" ; rdf:value 0.18 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:halo ; scene:settingKey "strength" ; rdf:value 0.45 ] .
+
+scnLook:cool a scene:SceneLook ; sh:order 40 ;
+  rdfs:label "Cool"@en ;
+  rdfs:comment "Clear and a little blue."@en ;
+  scene:hasLookEntry
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "strength" ; rdf:value 0.0 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "hue" ; rdf:value 0.12 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "richness" ; rdf:value -0.08 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:shade-in-corners ; scene:settingKey "strength" ; rdf:value 1.4 ] .
+
+scnLook:solid a scene:SceneLook ; sh:order 50 ;
+  rdfs:label "Solid"@en ;
+  rdfs:comment "Deeper shade where things touch."@en ;
+  scene:hasLookEntry
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:shade-in-corners ; scene:settingKey "strength" ; rdf:value 2.6 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:dark-edges ; scene:settingKey "strength" ; rdf:value 0.3 ] .
+
+scnLook:old-photo a scene:SceneLook ; sh:order 60 ;
+  rdfs:label "Old photo"@en ;
+  rdfs:comment "Faded, brown, dark edges."@en ;
+  scene:hasLookEntry
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "strength" ; rdf:value 0.65 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "hue" ; rdf:value -0.03 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:warmth ; scene:settingKey "richness" ; rdf:value -0.25 ] ,
+    [ a scene:SceneLookEntry ; scene:lookEffect scnEffect:dark-edges ; scene:settingKey "strength" ; rdf:value 0.7 ] .

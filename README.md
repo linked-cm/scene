@@ -19,7 +19,6 @@ Staged in `linked-cm` (npm scope `@linked.cm`). Scope covers the proven scene ef
 - **Zero effect, look, package, or component names in TypeScript.** Everything comes from Turtle validated against closed shapes.
 - **Closed shapes refuse unknown fields and invalid bounds.** Extensions return plain-word problems without throwing or dropping valid effects.
 - **Looks are matched from active values, never saved as names.**
-- **Before publishing:** replace the local `file:../scene-ont` dependency with the published `@linked.cm/scene-ont` semver range and commit `package-lock.json`.
 
 ## Scripts
 

@@ -156,8 +156,26 @@ scnEffect:warmth a scene:SceneEffect ; sh:order 50 ;
     [ a scene:SceneEffectSetting ; sh:order 10 ; scene:settingKey "strength" ; rdfs:label "S"@en ; rdfs:comment "S."@en ; scene:depth "simple" ; scene:theirProp "intensity" ; sh:minInclusive 0.0 ; sh:maxInclusive 1.0 ; sh:defaultValue 0.25 ; scene:stepSize 0.05 ] .
 `;
     const rDrop = parseSceneEffectsDeclaration([{ iri: 'https://local/drop.ttl', turtle: dropWarmth, origin: 'project' }]);
-    expect(rDrop.problems.length).toBeGreaterThan(0);
+    expect(rDrop.problems.some((p) => p.message.includes('shipped SceneEffect'))).toBe(true);
     expect(rDrop.effects.find((e) => e.iri.endsWith('/warmth'))?.settings).toHaveLength(3);
+
+    // 1b. Overriding shipped halo (even when no shipped look drops a setting) -> rejected atomically.
+    const stripHalo = `@prefix scene: <https://linked.cm/ont/scene/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix scnEffect: <https://linked.cm/ont/scene/effect/> .
+@prefix scnFrame: <https://linked.cm/ont/scene/effect-frame/> .
+scnEffect:halo a scene:SceneEffect ; sh:order 10 ;
+  rdfs:label "Halo"@en ; rdfs:comment "Light spills around bright parts."@en ;
+  scene:effectStage "light" ; scene:usesFrame scnFrame:r3f-post ;
+  scene:componentName "Bloom" ; scene:fromPackage "@react-three/postprocessing" ;
+  scene:heavyBudgetMs 12.0 ; scene:strengthKey "strength" ; scene:offValue 0.0 ;
+  scene:hasEffectSetting
+    [ a scene:SceneEffectSetting ; sh:order 10 ; scene:settingKey "strength" ; rdfs:label "Strength"@en ; rdfs:comment "How bright the soft glow spreads."@en ; scene:depth "simple" ; scene:theirProp "intensity" ; sh:minInclusive 0.0 ; sh:maxInclusive 2.0 ; sh:defaultValue 0.6 ; scene:stepSize 0.05 ; scene:isStrength true ; scene:offValue 0.0 ] .
+`;
+    const rHalo = parseSceneEffectsDeclaration([{ iri: 'https://local/halo.ttl', turtle: stripHalo, origin: 'project' }]);
+    expect(rHalo.problems.some((p) => p.message.includes('shipped SceneEffect'))).toBe(true);
+    expect(rHalo.effects.find((e) => e.iri.endsWith('/halo'))?.settings).toHaveLength(3);
 
     // 2. Injecting triples onto shipped frame or existing effect -> rejected.
     const injectFrame = `@prefix scene: <https://linked.cm/ont/scene/> .

@@ -531,6 +531,8 @@ export function parseSceneEffectsDeclaration(extensions: readonly SceneEffectExt
 
   const shippedFrameIris = new Set(frames.map((f) => f.iri));
   const shippedSampleIris = new Set(sample ? [sample.iri] : []);
+  const shippedEffectIris = new Set(effects.map((e) => e.iri));
+  const shippedLookIris = new Set(looks.map((l) => l.iri));
 
   for (const ext of extensions) {
     let extStore: Store;
@@ -580,6 +582,22 @@ export function parseSceneEffectsDeclaration(extensions: readonly SceneEffectExt
           focus: subj,
           path: q.predicate.value,
           message: 'Extensions cannot add or alter triples on a shipped frame or sample scene.',
+        });
+      } else if (shippedEffectIris.has(subj)) {
+        boundaryProblems.push({
+          graph: ext.iri,
+          origin: ext.origin,
+          focus: subj,
+          path: q.predicate.value,
+          message: 'Extensions cannot override or alter a shipped SceneEffect. Declare a new effect IRI instead.',
+        });
+      } else if (shippedLookIris.has(subj)) {
+        boundaryProblems.push({
+          graph: ext.iri,
+          origin: ext.origin,
+          focus: subj,
+          path: q.predicate.value,
+          message: 'Extensions cannot override or alter a shipped SceneLook. Declare a new look IRI instead.',
         });
       } else if (knownEffects.has(subj) && !redeclaredEffects.has(subj)) {
         boundaryProblems.push({

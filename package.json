@@ -1,6 +1,6 @@
 {
   "name": "@linked.cm/scene",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Declared 3D scene effects as Linked data: closed SHACL shapes under https://linked.cm/shape/scene/, the proven effect frame, five effects, six ready looks, shared sample scene, and pure browser-safe declaration, peer-range, and look-matching helpers.",
   "author": {
     "name": "Semantu"
